@@ -13,7 +13,7 @@ public class EmployeDAO {
     /** CREATE : ajoute un nouvel employé */
     public void save(Employe employe) {
         Transaction tx = null;
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+        try (Session session = getSession()) {
             tx = session.beginTransaction();
             session.save(employe);
             tx.commit();
@@ -26,7 +26,7 @@ public class EmployeDAO {
     /** UPDATE : met à jour un employé existant */
     public void update(Employe employe) {
         Transaction tx = null;
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+        try (Session session = getSession()) {
             tx = session.beginTransaction();
             session.update(employe);
             tx.commit();
@@ -39,7 +39,7 @@ public class EmployeDAO {
     /** DELETE : supprime un employé à partir de son code */
     public void delete(String codeEmp) {
         Transaction tx = null;
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+        try (Session session = getSession()) {
             tx = session.beginTransaction();
             Employe employe = session.get(Employe.class, codeEmp);
             if (employe != null) {
@@ -54,14 +54,14 @@ public class EmployeDAO {
 
     /** READ : récupère un employé par son code (clé primaire) */
     public Employe findByCode(String codeEmp) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+        try (Session session = getSession()) {
             return session.get(Employe.class, codeEmp);
         }
     }
 
     /** READ : liste tous les employés */
     public List<Employe> findAll() {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+        try (Session session = getSession()) {
             Query<Employe> query = session.createQuery("from Employe order by nom", Employe.class);
             return query.list();
         }
@@ -72,7 +72,7 @@ public class EmployeDAO {
      * Utilisé pour le traitement "Recherche des employés par son code ou son nom".
      */
     public List<Employe> findByNom(String nom) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+        try (Session session = getSession()) {
             Query<Employe> query = session.createQuery(
                     "from Employe e where lower(e.nom) like :nom or lower(e.prenom) like :nom",
                     Employe.class);
@@ -86,7 +86,7 @@ public class EmployeDAO {
      * Pratique pour un unique champ de recherche côté JSP.
      */
     public List<Employe> rechercher(String motCle) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+        try (Session session = getSession()) {
             Query<Employe> query = session.createQuery(
                     "from Employe e where lower(e.codeEmp) = :mc " +
                     "or lower(e.nom) like :like or lower(e.prenom) like :like",
@@ -95,5 +95,9 @@ public class EmployeDAO {
             query.setParameter("like", "%" + motCle.toLowerCase() + "%");
             return query.list();
         }
+    }
+
+    private Session getSession() {
+        return HibernateUtil.getSessionFactory().openSession();
     }
 }
